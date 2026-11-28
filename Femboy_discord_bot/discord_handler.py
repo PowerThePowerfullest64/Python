@@ -4,8 +4,12 @@ import asyncio
 import Femboy
 import re
 import datetime
+from zoneinfo import ZoneInfo
+import random
 
-start_activity = "Feelin' extra fuzzy today! 😽✨"
+fallback_activity = "Feelin' extra fuzzy today! 😽✨"
+
+CET_TZ = ZoneInfo("Europe/Copenhagen")
 
 # 1. Reusable member lookup helper.
 def get_member(guild: discord.Guild, alias: str) -> discord.Member | None:
@@ -30,15 +34,15 @@ def get_member(guild: discord.Guild, alias: str) -> discord.Member | None:
             
     return None
 
-async def cmd_kick(args: list[str], message: discord.Message):
-    if not message.guild or not args:
+async def cmd_kick(args: list[str], channel: discord.TextChannel):
+    if not channel.guild or not args:
         return
     
-    target = get_member(message.guild, args[0])
+    target = get_member(channel.guild, args[0])
     reason = args[1] if len(args) > 1 and args[1] else "No reason provided"
 
     # Check if member was found and if not self.
-    if not target or target == message.guild.me:
+    if not target or target == channel.guild.me:
         return
 
     try:
@@ -46,16 +50,16 @@ async def cmd_kick(args: list[str], message: discord.Message):
     except discord.Forbidden:
         print(f"Warning: Tried to kick someone with a higher permission of name '{target.name}'.")
 
-async def cmd_nick(args: list[str], message: discord.Message):
-    if not message.guild or not args:
+async def cmd_nick(args: list[str], channel: discord.TextChannel):
+    if not channel.guild or not args:
         return
     
     # Supports [NICK: new_name] (self) OR [NICK: target, new_name]
     if len(args) == 1:
-        target = message.guild.me
+        target = channel.guild.me
         new_nick = args[0]
     else:
-        target = get_member(message.guild, args[0])
+        target = get_member(channel.guild, args[0])
         new_nick = args[1]
 
     if not target:
@@ -66,17 +70,15 @@ async def cmd_nick(args: list[str], message: discord.Message):
     except discord.Forbidden:
         print(f"Warning: Tried to change nickname of someone with a higher permission of name'{target.name}'.")
 
-async def cmd_status(args: list[str], message: discord.Message):
-    if not message.guild or not args:
+async def cmd_status(args: list[str], channel: discord.TextChannel):
+    if not channel.guild or not args:
         return
 
-    status = ", ".join(args)
-
-    activity = discord.CustomActivity(name=status[:128])
+    activity = discord.CustomActivity(name=args[0][:128])
     await client.change_presence(activity=activity)
 
-async def cmd_poll(args: list[str], message: discord.Message):
-    if not message.guild or not args:
+async def cmd_poll(args: list[str], channel: discord.TextChannel):
+    if not channel.guild or not args:
         return
 
     if len(args) < 4:
@@ -99,10 +101,10 @@ async def cmd_poll(args: list[str], message: discord.Message):
     for i in range(question_count):
         poll.add_answer(text=(args[3+i])[:55]) # 55 first characters since an answer cannot exceed that.
 
-    await message.channel.send(poll=poll)
+    await channel.send(poll=poll)
 
-async def cmd_purge(args: list[str], message: discord.Message):
-    if not message.guild or not args:
+async def cmd_purge(args: list[str], channel: discord.TextChannel):
+    if not channel.guild or not args:
         return
 
     if len(args) < 1:
@@ -115,7 +117,7 @@ async def cmd_purge(args: list[str], message: discord.Message):
         print(f"Warning: Tried to purge messages with a count of {args[0]}.")
         return
 
-    await message.channel.purge(limit=max(min(count, 100), 0))
+    await channel.purge(limit=max(min(count, 100), 0))
 
 COMMANDS = {
     "KICK": cmd_kick,
@@ -125,7 +127,7 @@ COMMANDS = {
     "PURGE": cmd_purge,
 }
 
-async def do_commands(reply: str, message: discord.Message) -> str:
+async def do_commands(reply: str, channel: discord.TextChannel) -> str:
     matches = re.finditer(r"\[([A-Z]+):\s*(.*?)\]", reply, re.IGNORECASE)
 
     for match in matches:
@@ -136,19 +138,24 @@ async def do_commands(reply: str, message: discord.Message) -> str:
         if handler:
             # Split args by comma and strip whitespace.
             args = [a.strip() for a in raw_args.split("|")]
-            await handler(args, message)
+            await handler(args, channel)
 
     pattern = r"\[(?:" + "|".join(COMMANDS.keys()) + r"):.*?\]"
     clean_reply = re.sub(pattern, "", reply, flags=re.IGNORECASE).strip()
     return clean_reply
-    
+
+
+def get_time(time: datetime = None) -> str:
+    msg_time = time.astimezone(CET_TZ) if time else datetime.datetime.now(CET_TZ)
+    return f"[{msg_time.year}-{msg_time.month:02d}-{msg_time.day:02d} {msg_time.hour:02d}:{msg_time.minute:02d}]"
         
 with open("token.txt", "r") as t:
     TOKEN = t.read()
 
 intents = discord.Intents.default()
 intents.message_content = True
-intents.members = True # Andreas needs to fix this!
+intents.members = True
+intents.presences = True
 client = discord.Client(intents=intents)
 
 @client.event
@@ -157,31 +164,57 @@ async def on_ready():
     for server in client.guilds:
         print(f'{server.name} (id: {server.id})')
 
-    activity = discord.CustomActivity(name=start_activity[:128])
-    await client.change_presence(activity=activity)
+    Femboy.init(client.guilds)
 
-@client.event
-async def on_message(message: discord.Message):
-    if message.author == client.user:
+    if len(client.guilds) > 0:
+        message = "Please change your status to your mood right now!"
+        reply = await asyncio.to_thread(Femboy.do_chat, message=message, name="server", time=get_time())
+        print(reply)
+        await do_commands(reply, client.guilds[0].system_channel)
+    else:
+        activity = discord.CustomActivity(name=fallback_activity)
+        await client.change_presence(activity=activity)
+
+async def do_reply(message: discord.Message = None, message_str: str = None, name: str = None, from_user: bool = True, channel: discord.TextChannel = None):
+    if message is None and message_str is None:
+        print("Warning: Cannot generate a reply without a message or message string.")
         return
 
-    if message.author.bot: # Prevent bot back-and-fourth.
+    if message is None and channel is None:
+        print("Warning: Cannot generate a reply without a channel, either from message or channel parameter itself.")
         return
-    
-    clean_content = message.content
+
+    if message is None and name is None:
+        print("Warning: Cannot generate a reply without a name, either from message or name parameter itself.")
+        return
+
+    if message:
+        channel = message.channel
+
+    if message:
+        if message.author.bot:
+            return
+        if message.author == client.user:
+            return
+
+    if message:
+        clean_content = message.content
+    else:
+        clean_content = message_str
     is_mentioned = False
-    
+
     for label in Femboy.mention_labels:
-        if label.lower() in message.content.lower():
+        if label.lower() in clean_content.lower():
             is_mentioned = True
             break
 
-    if client.user in message.mentions:
-        is_mentioned = True
-        clean_content = (
-            clean_content.replace(f"<@{client.user.id}>", "")
-            .replace(f"<@!{client.user.id}>", "")
-        )
+    if message:
+        if client.user in message.mentions:
+            is_mentioned = True
+            clean_content = (
+                clean_content.replace(f"<@{client.user.id}>", "")
+                .replace(f"<@!{client.user.id}>", "")
+            )
 
     if clean_content.startswith("!zack"):
         clean_content = clean_content.removeprefix("!zack")
@@ -189,40 +222,100 @@ async def on_message(message: discord.Message):
 
     clean_content = clean_content.strip()
 
-    if not is_mentioned:
+    if not is_mentioned and from_user:
         # Save message to history even though zack wasn't mentioned.
-        Femboy.save_user_history(clean_content, message.author.name)
+        Femboy.save_user_history(clean_content, message.author.name, get_time(message.created_at))
         return
-    
-    async with message.channel.typing():
-        if clean_content == "history":
+
+    async with channel.typing():
+        if clean_content == "history" and from_user:
             history = "This is the chat history that I have recorded, (*nya*):\n"
             for i, msg in enumerate(Femboy.messages):
                 if i == 0: # Skip system prompt.
                     continue
                 history += msg["content"] + "\n"
-            await message.channel.send(history)
+            await channel.send(history)
             return
 
-        print("-----------------------------------------------------------")
+        if from_user:
+            print("-----------------------------------------------------------")
         print(clean_content)
 
-        if message.reference and message.reference.message_id:
+        if from_user and message.reference and message.reference.message_id:
             try:
-                replied_msg = await message.channel.fetch_message(message.reference.message_id)
+                replied_msg = await channel.fetch_message(message.reference.message_id)
                 clean_content = f"[Replying to {replied_msg.author.name}: \"{replied_msg.content}\"]\n{clean_content}"
             except discord.NotFound:
                 pass
         
-        raw_reply = await asyncio.to_thread(Femboy.do_chat, clean_content, message.author.name)
+        raw_reply = await asyncio.to_thread(Femboy.do_chat, clean_content, message.author.name if message else name, time=get_time(message.created_at if message else None))
         print(raw_reply)
-        clean_reply = await do_commands(raw_reply, message)
+        clean_reply = await do_commands(raw_reply, channel)
         clean_reply = clean_reply[:2000] # Cut off any characters outside 2000 char limit.
         if clean_reply:
             try:
                 await message.reply(clean_reply)
-            except discord.errors.HTTPException:
-                await message.channel.send(clean_reply)
-    
+            except:
+                await channel.send(clean_reply)
+
+@client.event
+async def on_message(message: discord.Message):
+    await do_reply(message=message)
+    return
+
+@client.event
+async def on_member_join(member: discord.Member):
+    channel = member.guild.system_channel
+
+    if channel is not None:
+        message = f"{member.name} joined the server!"
+        await do_reply(message_str=message, from_user=False, name="server", channel=member.guild.system_channel)
+
+@client.event
+async def on_member_remove(member: discord.Member):
+    channel = member.guild.system_channel
+
+    if channel is not None:
+        message = f"{member.name} left the server!"
+        await do_reply(message_str=message, from_user=False, name="server", channel=member.guild.system_channel)
+
+@client.event # We need to test this.
+async def on_guild_channel_create(channel: discord.TextChannel):
+    message = f"Channel with name {channel.name} was just created! Say your thoughts!"
+    await do_reply(message_str=message, from_user=False, name="server", channel=channel)
+
+@client.event
+async def on_presence_update(before: discord.Member, after: discord.Member):
+    if after.bot:
+        return
+
+    reply = True
+    if random.randint(0, 3) < 3:
+        reply = False
+
+    if before.status == discord.Status.offline and after.status != discord.Status.offline:
+        message = f"{after.name} just came online!"
+
+        if reply:
+            await do_reply(message_str=message, from_user=False, name="server", channel=after.guild.system_channel)
+        else:
+            Femboy.save_user_history(message, "server")
+
+    if before.status != discord.Status.offline and after.status == discord.Status.offline:
+        message = f"{after.name} just went offline!"
+
+        if reply:
+            await do_reply(message_str=message, from_user=False, name="server", channel=after.guild.system_channel)
+        else:
+            Femboy.save_user_history(message, "server")
+
+@client.event
+async def on_message_delete(message: discord.Message):
+    if message.author.bot:
+        return
+
+    message_for_ai = f"{message.author.name} deleted their message of \"{message.content}\"."
+    await do_reply(message_str=message_for_ai, from_user=False, name="server", channel=message.channel)
+
 
 client.run(TOKEN)
