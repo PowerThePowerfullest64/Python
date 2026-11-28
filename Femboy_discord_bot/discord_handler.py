@@ -3,34 +3,9 @@ import discord
 import asyncio
 import Femboy
 import re
+import datetime
 
-mention_labels = [
-    "zack",
-    "catboy",
-    "gayboy",
-    "femboy",
-    "ladyboy",
-    "fem",
-    "boy",
-    "gay",
-    "nigger",
-    "sack",
-    "zuck",
-    "zucker",
-    "zacky",
-    "cat",
-    "kitten",
-    "kitty",
-    "miaw",
-    "meow",
-    "neger",
-    "nigga",
-    "nga",
-    "zawg",
-    "dawg",
-]
-
-presence = "Feelin' extra fuzzy today! 😽✨"
+start_activity = "Feelin' extra fuzzy today! 😽✨"
 
 # 1. Reusable member lookup helper.
 def get_member(guild: discord.Guild, alias: str) -> discord.Member | None:
@@ -91,9 +66,63 @@ async def cmd_nick(args: list[str], message: discord.Message):
     except discord.Forbidden:
         print(f"Warning: Tried to change nickname of someone with a higher permission of name'{target.name}'.")
 
+async def cmd_status(args: list[str], message: discord.Message):
+    if not message.guild or not args:
+        return
+
+    status = ", ".join(args)
+
+    activity = discord.CustomActivity(name=status[:128])
+    await client.change_presence(activity=activity)
+
+async def cmd_poll(args: list[str], message: discord.Message):
+    if not message.guild or not args:
+        return
+
+    if len(args) < 4:
+        return
+
+    try:
+        poll_duration = int(args[1])
+    except ValueError:
+        print(f"Warning: Tried to create a poll with a duration of {args[1]} hours.")
+        return
+
+    question_count = len(args) - 3
+
+    poll = discord.Poll(
+        question=args[0],
+        duration=datetime.timedelta(hours=poll_duration),
+        multiple=args[2] == "yes"
+    )
+
+    for i in range(question_count):
+        poll.add_answer(text=(args[3+i])[:55]) # 55 first characters since an answer cannot exceed that.
+
+    await message.channel.send(poll=poll)
+
+async def cmd_purge(args: list[str], message: discord.Message):
+    if not message.guild or not args:
+        return
+
+    if len(args) < 1:
+        print("Warning: Tried to purge messages without any count.")
+        return
+
+    try:
+        count = int(args[0])
+    except ValueError:
+        print(f"Warning: Tried to purge messages with a count of {args[0]}.")
+        return
+
+    await message.channel.purge(limit=max(min(count, 100), 0))
+
 COMMANDS = {
     "KICK": cmd_kick,
-    "NICK": cmd_nick
+    "NICK": cmd_nick,
+    "STATUS": cmd_status,
+    "POLL": cmd_poll,
+    "PURGE": cmd_purge,
 }
 
 async def do_commands(reply: str, message: discord.Message) -> str:
@@ -106,7 +135,7 @@ async def do_commands(reply: str, message: discord.Message) -> str:
         handler = COMMANDS.get(cmd_name)
         if handler:
             # Split args by comma and strip whitespace.
-            args = [a.strip() for a in raw_args.split(",")]
+            args = [a.strip() for a in raw_args.split("|")]
             await handler(args, message)
 
     pattern = r"\[(?:" + "|".join(COMMANDS.keys()) + r"):.*?\]"
@@ -119,7 +148,7 @@ with open("token.txt", "r") as t:
 
 intents = discord.Intents.default()
 intents.message_content = True
-#intents.members = True # Andreas needs to fix this!
+intents.members = True # Andreas needs to fix this!
 client = discord.Client(intents=intents)
 
 @client.event
@@ -128,9 +157,8 @@ async def on_ready():
     for server in client.guilds:
         print(f'{server.name} (id: {server.id})')
 
-    await client.change_presence(
-        activity=discord.Activity(type=discord.ActivityType.listening, name=presence)
-    )
+    activity = discord.CustomActivity(name=start_activity[:128])
+    await client.change_presence(activity=activity)
 
 @client.event
 async def on_message(message: discord.Message):
@@ -143,7 +171,7 @@ async def on_message(message: discord.Message):
     clean_content = message.content
     is_mentioned = False
     
-    for label in mention_labels:
+    for label in Femboy.mention_labels:
         if label.lower() in message.content.lower():
             is_mentioned = True
             break
@@ -191,7 +219,10 @@ async def on_message(message: discord.Message):
         clean_reply = await do_commands(raw_reply, message)
         clean_reply = clean_reply[:2000] # Cut off any characters outside 2000 char limit.
         if clean_reply:
-            await message.reply(clean_reply)
+            try:
+                await message.reply(clean_reply)
+            except discord.errors.HTTPException:
+                await message.channel.send(clean_reply)
     
 
 client.run(TOKEN)
