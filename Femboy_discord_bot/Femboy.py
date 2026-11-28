@@ -3,7 +3,7 @@ import discord
 
 model_name = "jikepjikep_16HEX/gemma-4-e4b-nightshift-heretic-uncensored-q4"
 
-def init(guilds):
+def init(guilds, time: str):
 	global user_name
 	global ai_name
 	global mention_labels
@@ -12,7 +12,7 @@ def init(guilds):
 
 	people = "no one"
 	if len(guilds) > 0:
-		people = ", ".join([member.name for member in guilds[0].members])
+		people = ", ".join([f"{member.name}: {member.status}" for member in guilds[0].members])
 	print(f"people: {people}")
 
 	user_name = "Oliver Tree"
@@ -61,6 +61,7 @@ def init(guilds):
 		"You are your own person, and nobody can take that away from you!",
 		"You do whatever you want!",
 		"Only speak English or Danish.",
+		f"The date and time is {time}."
 
 		"You like saying racial slurs like 'nigger'.",
 		"You are kind of in love with agentsibo, whose name is also Alex.",
@@ -88,8 +89,12 @@ def init(guilds):
 		"[POLL: Which game should we play tonight? | 4 | yes | Valorant | Minecraft | Lethal Company]",
 
 		"If you decide to delete recent messages, include [PURGE: count] in your message. Otherwise do not use that tag.",
+		"You can only delete up to 100 messages in one purge command.",
 
 		"You can also make spoilers. Example of a spoiler: ||<message>||.",
+
+		"When events occur you can use commands to reflect that. Such as changing your status when someone you liked left the server as an example.",
+		"Make sure to do this to keep the conversation fresh.",
 	])
 
 	messages = [{"role": "system", "content": system_prompt}]

@@ -144,7 +144,6 @@ async def do_commands(reply: str, channel: discord.TextChannel) -> str:
     clean_reply = re.sub(pattern, "", reply, flags=re.IGNORECASE).strip()
     return clean_reply
 
-
 def get_time(time: datetime = None) -> str:
     msg_time = time.astimezone(CET_TZ) if time else datetime.datetime.now(CET_TZ)
     return f"[{msg_time.year}-{msg_time.month:02d}-{msg_time.day:02d} {msg_time.hour:02d}:{msg_time.minute:02d}]"
@@ -164,13 +163,11 @@ async def on_ready():
     for server in client.guilds:
         print(f'{server.name} (id: {server.id})')
 
-    Femboy.init(client.guilds)
+    Femboy.init(client.guilds, get_time())
 
     if len(client.guilds) > 0:
-        message = "Please change your status to your mood right now!"
-        reply = await asyncio.to_thread(Femboy.do_chat, message=message, name="server", time=get_time())
-        print(reply)
-        await do_commands(reply, client.guilds[0].system_channel)
+        message = "Welcome Zack. Please change your status to your mood right now! You can also change your nickname if you want to."
+        await do_reply(message_str=message, from_user=False, name="server", channel=client.guilds[0].system_channel)
     else:
         activity = discord.CustomActivity(name=fallback_activity)
         await client.change_presence(activity=activity)
@@ -299,7 +296,7 @@ async def on_presence_update(before: discord.Member, after: discord.Member):
         if reply:
             await do_reply(message_str=message, from_user=False, name="server", channel=after.guild.system_channel)
         else:
-            Femboy.save_user_history(message, "server")
+            Femboy.save_user_history(message, "server", get_time())
 
     if before.status != discord.Status.offline and after.status == discord.Status.offline:
         message = f"{after.name} just went offline!"
@@ -307,7 +304,7 @@ async def on_presence_update(before: discord.Member, after: discord.Member):
         if reply:
             await do_reply(message_str=message, from_user=False, name="server", channel=after.guild.system_channel)
         else:
-            Femboy.save_user_history(message, "server")
+            Femboy.save_user_history(message, "server", get_time())
 
 @client.event
 async def on_message_delete(message: discord.Message):
