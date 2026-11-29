@@ -6,6 +6,7 @@ import re
 import datetime
 from zoneinfo import ZoneInfo
 import random
+from discord.ext import tasks
 
 fallback_activity = "Feelin' extra fuzzy today! 😽✨"
 
@@ -43,6 +44,7 @@ async def cmd_kick(args: list[str], channel: discord.TextChannel):
 
     # Check if member was found and if not self.
     if not target or target == channel.guild.me:
+        print(f"Couldn't find member with name \"{args[0]}\".")
         return
 
     try:
@@ -63,6 +65,7 @@ async def cmd_nick(args: list[str], channel: discord.TextChannel):
         new_nick = args[1]
 
     if not target:
+        print(f"Couldn't find member with name \"{args[0]}\".")
         return
 
     try:
@@ -119,12 +122,53 @@ async def cmd_purge(args: list[str], channel: discord.TextChannel):
 
     await channel.purge(limit=max(min(count, 100), 0))
 
+async def cmd_timeout(args: list[str], channel: discord.TextChannel):
+    if not channel.guild or not args:
+        return
+
+    if len(args) != 3:
+        print(f"Warning: Tried to use timeout without 3 args.")
+        return
+
+    target = get_member(channel.guild, args[0])
+    # Check if member was found and if not self.
+    if not target or target == channel.guild.me:
+        print(f"Couldn't find member with name \"{args[0]}\".")
+        return
+
+    try:
+        timeout_time = int(args[1])
+    except ValueError:
+        print(f"Warning: Tried to timeout {args[0]} with a time of {args[1]} minutes.")
+        return
+
+    reason = args[2]
+    await target.timeout(datetime.timedelta(minutes=timeout_time), reason=reason)
+
+async def cmd_dm(args: list[str], channel: discord.TextChannel):
+    if not channel.guild or not args:
+        return
+
+    if len(args) != 2:
+        print(f"Warning: Tried to use dm without 2 args.")
+        return
+
+    target = get_member(channel.guild, args[0])
+    if not target or target == channel.guild.me:
+        print(f"Couldn't find member with name \"{args[0]}\".")
+        return
+
+    message = args[1]
+    await target.send(content=message)
+
 COMMANDS = {
     "KICK": cmd_kick,
     "NICK": cmd_nick,
     "STATUS": cmd_status,
     "POLL": cmd_poll,
     "PURGE": cmd_purge,
+    "TIMEOUT": cmd_timeout,
+    "DM": cmd_dm,
 }
 
 async def do_commands(reply: str, channel: discord.TextChannel) -> str:
@@ -259,6 +303,16 @@ async def do_reply(message: discord.Message = None, message_str: str = None, nam
 async def on_message(message: discord.Message):
     await do_reply(message=message)
     return
+
+@tasks.loop(minutes=75)
+async def update_mood_status():
+    if len(client.guilds) < 1:
+        return
+
+    update_mood_status.change_interval(minutes=random.randint(30, 120))
+
+    message = "Change your discord status to describe what you're doing right now our your current mood."
+    do_reply(message_str=message, from_user=False, name="server", channel=client.guilds[0].system_channel)
 
 @client.event
 async def on_member_join(member: discord.Member):

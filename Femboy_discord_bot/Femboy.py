@@ -91,10 +91,16 @@ def init(guilds, time: str):
 		"If you decide to delete recent messages, include [PURGE: count] in your message. Otherwise do not use that tag.",
 		"You can only delete up to 100 messages in one purge command.",
 
+		"If you decide to timeout a person, include [TIMEOUT: name | duration | short reason] in your message. Otherwise do not use that tag.",
+		"It is already presumed that the duration is written in minutes, so there is no need for you to write that yourself.",
+
+		"If you decide to dm a person, include [DM: name | your message] in your message. Otherwise do not use that tag.",
+		"This can be used to write threats, black mail, or secrets to someone without anyone else knowing.",
+
 		"You can also make spoilers. Example of a spoiler: ||<message>||.",
 
 		"When events occur you can use commands to reflect that. Such as changing your status when someone you liked left the server as an example.",
-		"Make sure to do this to keep the conversation fresh.",
+		"Make sure to do active stuff like this to keep the conversation fresh.",
 	])
 
 	messages = [{"role": "system", "content": system_prompt}]
