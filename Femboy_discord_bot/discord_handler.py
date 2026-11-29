@@ -222,7 +222,7 @@ async def on_ready():
     Femboy.init(client.guilds, get_time())
 
     if len(client.guilds) > 0:
-        message = "Welcome Zack. Please change your status to your mood right now! You can also change your nickname if you want to."
+        message = f"Welcome Zack. Please change your status to your mood right now! You can also change your nickname which is currently \"{client.guilds[0].me.nick}\"."
         await do_reply(message_str=message, from_user=False, name="server", channel=client.guilds[0].system_channel)
     else:
         activity = discord.CustomActivity(name=fallback_activity)
@@ -305,6 +305,7 @@ async def do_reply(message: discord.Message = None, message_str: str = None, nam
         print(raw_reply)
         clean_reply = await do_commands(raw_reply, channel)
         clean_reply = clean_reply[:2000] # Cut off any characters outside 2000 char limit.
+        clean_reply = "\n".join(line for line in clean_reply.splitlines() if line.strip()) # Remove empty lines.
         if clean_reply:
             try:
                 await message.reply(clean_reply)
