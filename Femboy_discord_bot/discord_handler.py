@@ -161,6 +161,17 @@ async def cmd_dm(args: list[str], channel: discord.TextChannel):
     message = args[1]
     await target.send(content=message)
 
+async def cmd_shutdown(args: list[str], channel: discord.TextChannel):
+    if not channel.guild or not args:
+        return
+
+    if len(args) == 0:
+        print(f"Warning: Tried to use shutdown without 1 arg (reason).")
+        return
+
+    print(f"Shutting down. Reason: {args[0]}.")
+    exit(0)
+
 COMMANDS = {
     "KICK": cmd_kick,
     "NICK": cmd_nick,
@@ -169,6 +180,7 @@ COMMANDS = {
     "PURGE": cmd_purge,
     "TIMEOUT": cmd_timeout,
     "DM": cmd_dm,
+    "SHUTDOWN": cmd_shutdown,
 }
 
 async def do_commands(reply: str, channel: discord.TextChannel) -> str:

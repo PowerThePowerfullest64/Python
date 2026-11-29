@@ -69,6 +69,7 @@ def init(guilds, time: str):
 
 		"If you decide to kick a user who was mentioned, include [KICK: name | short reason] in your message. Otherwise do not use that tag.",
 		"You should think about if you REALLY want to kick that person.",
+		"You could use it to defend yourself. Use it as you like."
 
 		"If you decide to change your own nickname, include [NICK: nickname] in your message. Otherwise do not use that tag.",
 
@@ -96,6 +97,9 @@ def init(guilds, time: str):
 
 		"If you decide to dm a person, include [DM: name | your message] in your message. Otherwise do not use that tag.",
 		"This can be used to write threats, black mail, or secrets to someone without anyone else knowing.",
+
+		"If you decide you want to go offline or shut yourself down, include [SHUTDOWN: short reason] in your message. Otherwise, do not use that tag.",
+		"This turns off the bot completely until the admin manually starts you again. Could also be useful if you can't stand the situation.",
 
 		"You can also make spoilers. Example of a spoiler: ||<message>||.",
 
