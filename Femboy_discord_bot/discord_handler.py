@@ -7,10 +7,20 @@ import datetime
 from zoneinfo import ZoneInfo
 import random
 from discord.ext import tasks
+import textwrap
 
 fallback_activity = "Feelin' extra fuzzy today! 😽✨"
 
 CET_TZ = ZoneInfo("Europe/Copenhagen")
+
+def resize_reply(current_reply: str, chunk_size: int=2000) -> list[str]:
+    return textwrap.wrap(
+        current_reply,
+        width=chunk_size,
+        break_long_words=True,
+        replace_whitespace=False,
+        drop_whitespace=False
+    )
 
 # 1. Reusable member lookup helper.
 def get_member(guild: discord.Guild, alias: str) -> discord.Member | None:
@@ -216,19 +226,21 @@ client = discord.Client(intents=intents)
 @client.event
 async def on_ready():
     print(f'{client.user} is connected to the following server:\n')
+    Femboy.init(client.guilds, get_time())
+    if len(client.guilds) > 0:
+        activity_prompt = f"Welcome Zack! Please change your status to your mood right now!"
+        await do_reply(message_str=activity_prompt, from_user=False, name="server", channel=client.guilds[0].system_channel, send=False)
+
     for server in client.guilds:
+        greet_prompt = f"You can change your nickname which is currently \"{client.guilds[0].me.nick}\". Please greet the server, {server.name}."
+        await do_reply(message_str=greet_prompt, from_user=False, name="server", channel=client.guilds[0].system_channel)
         print(f'{server.name} (id: {server.id})')
 
-    Femboy.init(client.guilds, get_time())
-
-    if len(client.guilds) > 0:
-        message = f"Welcome Zack. Please change your status to your mood right now! You can also change your nickname which is currently \"{client.guilds[0].me.nick}\"."
-        await do_reply(message_str=message, from_user=False, name="server", channel=client.guilds[0].system_channel)
-    else:
+    if len(client.guilds) == 0:
         activity = discord.CustomActivity(name=fallback_activity)
         await client.change_presence(activity=activity)
 
-async def do_reply(message: discord.Message = None, message_str: str = None, name: str = None, from_user: bool = True, channel: discord.TextChannel = None):
+async def do_reply(message: discord.Message = None, message_str: str = None, name: str = None, from_user: bool = True, channel: discord.TextChannel = None, send=True):
     if message is None and message_str is None:
         print("Warning: Cannot generate a reply without a message or message string.")
         return
@@ -287,7 +299,9 @@ async def do_reply(message: discord.Message = None, message_str: str = None, nam
                 if i == 0: # Skip system prompt.
                     continue
                 history += msg["content"] + "\n"
-            await channel.send(history)
+            history_messages = resize_reply(history)
+            for reply in history_messages:
+                await channel.send(reply)
             return
 
         if from_user:
@@ -304,13 +318,17 @@ async def do_reply(message: discord.Message = None, message_str: str = None, nam
         raw_reply = await asyncio.to_thread(Femboy.do_chat, clean_content, message.author.name if message else name, time=get_time(message.created_at if message else None))
         print(raw_reply)
         clean_reply = await do_commands(raw_reply, channel)
-        clean_reply = clean_reply[:2000] # Cut off any characters outside 2000 char limit.
-        clean_reply = "\n".join(line for line in clean_reply.splitlines() if line.strip()) # Remove empty lines.
-        if clean_reply:
-            try:
-                await message.reply(clean_reply)
-            except:
-                await channel.send(clean_reply)
+        if send:
+            clean_reply = "\n".join(line for line in clean_reply.splitlines() if line.strip()) # Remove empty lines.
+            replies = resize_reply(clean_reply)
+            if replies:
+                try:
+                    await message.reply(replies[0])
+                    for i in range(1, len(replies), 1):
+                        await channel.send(replies[i])
+                except:
+                    for reply in replies:
+                        await channel.send(reply)
 
 @client.event
 async def on_message(message: discord.Message):
@@ -380,6 +398,5 @@ async def on_message_delete(message: discord.Message):
 
     message_for_ai = f"{message.author.name} deleted their message of \"{message.content}\"."
     await do_reply(message_str=message_for_ai, from_user=False, name="server", channel=message.channel)
-
 
 client.run(TOKEN)
