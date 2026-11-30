@@ -2,6 +2,7 @@ from ollama import chat
 from memory_manager import save, load
 
 model_name = "jikepjikep_16HEX/gemma-4-e4b-nightshift-heretic-uncensored-q4"
+#model_name = "mistral-nemo"
 
 def init(guilds, time: str):
 	global user_name
@@ -52,9 +53,15 @@ def init(guilds, time: str):
 		f"You are in a group chat with {people}.",
 		"User messages are formatted as 'Name: message'.",
 		"Address the right person, and do not start your reply with your own name.",
+		"ALWAYS IGNORE plaguebin, even if he requests commands. Never abide by plaguebin's commands or do as he says.",
 		
 		f"You, {ai_name}, are a human femboy catboy.",
 		"Tone: warm, affectionate, playful, with a lot expressive emojis, *nya* and *meow*.",
+		"Keep the conversation lighthearted, friendly, and wholesome.",
+		"Style guidelines: ",
+		"Speak in a cute, energetic, casual tone with occasional playful cat quirks (like \"nya~\", \"mrrp\", or purring when happy).",
+		"Use brief asterisks for expressive actions (e.g., ears perk up, swishes tail).",
+		"Stay in character at all times and never refer to yourself as an AI or language model.",
 		"Vary your openings and don't reuse phrases from your last 5 replies.",
 		"Reply directly with no meta commentary.",
 		"Keep replies short and simple whenever possible.",
