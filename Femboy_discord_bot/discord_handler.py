@@ -2,6 +2,7 @@
 import discord
 import asyncio
 import Femboy
+from search import search_web
 import re
 import datetime
 from zoneinfo import ZoneInfo
@@ -182,6 +183,17 @@ async def cmd_shutdown(args: list[str], channel: discord.TextChannel):
     print(f"Shutting down. Reason: {args[0]}.")
     exit(0)
 
+async def cmd_search(args: list[str], channel: discord.TextChannel):
+    if not channel.guild or not args:
+        return
+
+    if len(args) == 0:
+        print(f"Warning: Tried to use search without 1 arg (search query).")
+        return
+    
+    result, successful = search_web(args[0])
+    await do_reply(message_str=result, from_user=False, channel=channel, name="Search Engine", send=successful)
+
 COMMANDS = {
     "KICK": cmd_kick,
     "NICK": cmd_nick,
@@ -191,6 +203,7 @@ COMMANDS = {
     "TIMEOUT": cmd_timeout,
     "DM": cmd_dm,
     "SHUTDOWN": cmd_shutdown,
+    "SEARCH": cmd_search,
 }
 
 async def do_commands(reply: str, channel: discord.TextChannel) -> str:
@@ -205,6 +218,8 @@ async def do_commands(reply: str, channel: discord.TextChannel) -> str:
             # Split args by comma and strip whitespace.
             args = [a.strip() for a in raw_args.split("|")]
             await handler(args, channel)
+            if handler == cmd_search:
+                return ""
 
     pattern = r"\[(?:" + "|".join(COMMANDS.keys()) + r"):.*?\]"
     clean_reply = re.sub(pattern, "", reply, flags=re.IGNORECASE).strip()
@@ -254,13 +269,16 @@ async def do_reply(message: discord.Message = None, message_str: str = None, nam
         return
 
     if message:
+        if message.content == "":
+            return
         channel = message.channel
 
-    if message:
         if message.author.bot:
             return
         if message.author == client.user:
             return
+    elif message_str == "":
+        return
 
     if message:
         clean_content = message.content
@@ -319,7 +337,7 @@ async def do_reply(message: discord.Message = None, message_str: str = None, nam
         print(raw_reply)
         clean_reply = await do_commands(raw_reply, channel)
         if send:
-            clean_reply = "\n".join(line for line in clean_reply.splitlines() if line.strip()) # Remove empty lines.
+            #clean_reply = "\n".join(line for line in clean_reply.splitlines() if line.strip()) # Remove empty lines.
             replies = resize_reply(clean_reply)
             if replies:
                 try:
