@@ -1,10 +1,15 @@
 cmake_minimum_required(VERSION 3.24)
 project(UnknownGame LANGUAGES CXX)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 add_subdirectory(utils)
 
 file(GLOB SOURCES "src/*.cpp")
 add_executable(UnknownGame ${SOURCES})
+
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(SODIUM REQUIRED IMPORTED_TARGET libsodium)
+target_link_libraries(UnknownGame PRIVATE PkgConfig::SODIUM)
 
 target_include_directories(UnknownGame PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_link_libraries(UnknownGame PRIVATE utils)
