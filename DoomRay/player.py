@@ -10,7 +10,7 @@ class Player:
         self.dir = 0.0
 
         self.turn_speed = 2.0
-        self.speed = 100.0
+        self.speed = 4.0
         self.run_factor = 2.0
 
         self.dir_indicator_dist = 48.0
@@ -54,7 +54,7 @@ class Player:
         self.y += ay * real_speed * dt
 
         
-    def draw(self, window: pg.Surface):
-        window.blit(self.player_sprite, (self.x - self.radius, self.y - self.radius))
-        pg.draw.circle(window, "red", (self.x + math.cos(self.dir) * self.dir_indicator_dist, self.y + math.sin(self.dir) * self.dir_indicator_dist), 4.0)
+    def draw(self, window: pg.Surface, tile_size: int):
+        window.blit(self.player_sprite, (self.x * tile_size - self.radius, self.y * tile_size - self.radius))
+        pg.draw.circle(window, "red", (self.x * tile_size + math.cos(self.dir) * self.dir_indicator_dist, self.y * tile_size + math.sin(self.dir) * self.dir_indicator_dist), 4.0)
         

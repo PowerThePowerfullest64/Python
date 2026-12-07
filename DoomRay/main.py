@@ -2,26 +2,32 @@
 
 import pygame as pg
 import numpy as np
-import world_map
-import player
+from world_map import WorldMap
+from player import Player
+from projector import Projector
 import time
 
 pg.init()
 
 SCREEN_SIZE = (1024, 1024)
-TILE_SIZE = 128
+TILE_SIZE = SCREEN_SIZE[0] / 8
 MAP_OPEN = True
 
 window = pg.display.set_mode(SCREEN_SIZE)
-world_map = world_map.WorldMap(TILE_SIZE)
-player = player.Player()
+world_map = WorldMap(TILE_SIZE)
+player = Player()
+projector = Projector(window.get_width(), player, world_map, fov=90)
 
 dt = 0.0
 last_time = time.time()
 
+frame_count = 0
+frame_timer = time.time()
+
 running = True
 while running:
     pg.event.pump()
+    frame_count += 1
     pressed_keys = pg.key.get_just_pressed()
     down_keys = pg.key.get_pressed()
 
@@ -42,6 +48,14 @@ while running:
 
     if MAP_OPEN:
         world_map.draw(window)
-        player.draw(window)
+        player.draw(window, TILE_SIZE)
+    else:
+        projector.draw_frame(window)
 
     pg.display.flip()
+
+    if frame_count % 1000 == 0:
+        fps = frame_count / (time.time() - frame_timer)
+        print(f"fps: {fps}")
+        frame_timer = time.time()
+        frame_count = 0
