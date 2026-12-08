@@ -8,6 +8,7 @@ class Player:
         self.x: float = x
         self.y: float = y
         self.dir = 0.0
+        """Thats short for directin"""
 
         self.turn_speed = 2.0
         self.speed = 4.0

@@ -5,6 +5,7 @@ import numpy as np
 from world_map import WorldMap
 from player import Player
 from projector import Projector
+import objects
 import time
 
 pg.init()
@@ -17,6 +18,7 @@ window = pg.display.set_mode(SCREEN_SIZE)
 world_map = WorldMap(TILE_SIZE)
 player = Player()
 projector = Projector(window.get_width(), player, world_map, fov=90)
+object_list = [objects.Object(4.5, 4.5, "chest")]
 
 dt = 0.0
 last_time = time.time()
@@ -49,8 +51,9 @@ while running:
     if MAP_OPEN:
         world_map.draw(window)
         player.draw(window, TILE_SIZE)
+        [object.draw_on_map(window, TILE_SIZE) for object in object_list]
     else:
-        projector.draw_frame(window)
+        projector.draw_frame(window, object_list)
 
     pg.display.flip()
 
