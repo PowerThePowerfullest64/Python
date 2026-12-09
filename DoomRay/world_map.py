@@ -5,21 +5,54 @@ import pygame as pg
 from objects import Object
 from game_state import state
 
+import random
+
 class WorldMap:
     def __init__(self):
+        self.SEED = 1
+        random.seed(self.SEED)
+
         self.square = pg.Surface((state.TILE_SIZE, state.TILE_SIZE))
         self.square.fill("white")
         
         self.WORLD = np.ones((64, 64), dtype=np.uint8)
-        # this should acctualy be (64, 64, world_leng, world_height) reminder huh why what is worldLength?
+        # this should acctualy be (64, 64, world_length, world_height) reminder huh why what is worldLength?
 
-        self.WORLD[31][31] = 1
+        # self.WORLD[31][31] = 1
+        self.WORLD = self.generate_chunk(self.WORLD)
 
     def alive(x: int, y: int) -> np.uint8:
         pass
 
-    def generate_world(steps: int = 10):
-        pass
+    def generate_chunk(self, chunk: np.ndarray):
+        height, width = chunk.shape
+        chunk.fill(1)  # Fill chunk with wall
+
+        start = (1, 1)
+        chunk[start] = 0
+        stack = [start]
+
+        # Step by 2 cells so walls remain between coridors type shift
+        directions = [(2, 0), (-2, 0), (0, 2), (0, -2)]
+
+        while stack:
+            y, x = stack[-1]
+            neighbors = []
+
+            for dy, dx in directions:
+                ny, nx = y + dy, x + dx
+                if 1 <= ny < height - 1 and 1 <= nx < width - 1 and chunk[ny, nx] == 1:
+                    neighbors.append((ny, nx, dy // 2, dx // 2))
+
+            if neighbors:
+                ny, nx, wall_dy, wall_dx = random.choice(neighbors)
+                chunk[y + wall_dy, x + wall_dx] = 0  
+                chunk[ny, nx] = 0                    
+                stack.append((ny, nx))
+            else:
+                stack.pop() 
+
+        return chunk
 
     def draw(self, window: pg.Surface, offset: tuple[float, float]):
         for y, row in enumerate(self.WORLD):
@@ -29,3 +62,7 @@ class WorldMap:
 
     def is_inside(self, x: int, y: int) -> bool:
         return x >= 0 and x < self.WORLD.shape[0] and y >= 0 and y < self.WORLD.shape[1]
+
+if __name__ == "__main__":
+    world_map = WorldMap()
+    print(world_map.WORLD)

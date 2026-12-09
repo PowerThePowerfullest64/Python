@@ -24,7 +24,7 @@ class Chest(Object):
         super().__init__(x, y, name)
         self.opened = False
         self.closed_tex: pg.Surface = pg.transform.scale(pg.image.load("sprites/chest_closed.png"), (512, 256))
-        self.open_tex: pg.Surface = pg.transform.scale(pg.image.load("sprites/chest_opened.jpg"), (512, 256))
+        self.open_tex: pg.Surface = pg.transform.scale(pg.image.load("sprites/chest_closed.png"), (512, 256))
 
         self.texture: pg.Surface = self.closed_tex
 
