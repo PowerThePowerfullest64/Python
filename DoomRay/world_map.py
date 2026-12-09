@@ -25,6 +25,7 @@ class WorldMap:
         pass
 
     def generate_chunk(self, chunk: np.ndarray):
+        
         height, width = chunk.shape
         chunk.fill(1)  # Fill chunk with wall
 
@@ -61,7 +62,7 @@ class WorldMap:
                     window.blit(self.square, (x * state.TILE_SIZE - offset[0], y * state.TILE_SIZE - offset[1]))
 
     def is_inside(self, x: int, y: int) -> bool:
-        return x >= 0 and x < self.WORLD.shape[0] and y >= 0 and y < self.WORLD.shape[1]
+        return 0 <= y < self.WORLD.shape[0] and 0 <= x < self.WORLD.shape[1]
 
 if __name__ == "__main__":
     world_map = WorldMap()
