@@ -16,7 +16,7 @@ def state_init():
     state.window = pg.display.set_mode(state.SCREEN_SIZE)
     state.world_map = WorldMap()
     state.player = Player(state.CENTER[0] / state.TILE_SIZE,  state.CENTER[1] /  state.TILE_SIZE)
-    state.projector = Projector(fov=100)
+    state.projector = Projector(fov=70)
     state.object_list = [objects.Chest(4.5, 4.5, "chest")]
 
     state.pressed_keys = []

@@ -34,7 +34,7 @@ class Player:
         ax = 0.0
         ay = 0.0
         if state.pressed_keys[pg.K_e]:
-            self.interact(state.object_list)
+            self.interact()
 
         if state.pressed_keys[pg.K_x]:
             self.inventory.cycle()

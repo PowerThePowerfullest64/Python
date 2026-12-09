@@ -11,12 +11,12 @@ class Projector:
     def __init__(self, fov: int = 90):
         self.fov = math.radians(fov)
 
-        self.ray_count = 100
+        self.ray_count = 200
         self.slice_width = state.SCREEN_SIZE[0] / self.ray_count
         self.angle_step = self.fov / self.ray_count
-        self.step_length = 0.01
-        self.max_steps = 500
-        self.base_wall_height = 600
+        self.step_length = 0.02
+        self.max_steps = 250
+        self.base_wall_height = 1000
 
         self.floor_color = (0, 0, 155)
         self.wall_color= (20, 0, 255)

@@ -10,17 +10,16 @@ class WorldMap:
         self.square = pg.Surface((state.TILE_SIZE, state.TILE_SIZE))
         self.square.fill("white")
         
-        self.WORLD = np.ones((8, 8), dtype=np.uint8)
-        self.WORLD[:] = [
-            [0, 0, 0, 1, 1, 0, 1, 1,],
-            [0, 1, 0, 0, 0, 0, 1, 1,],
-            [1, 1, 0, 1, 0, 0, 1, 0,],
-            [0, 0, 0, 0, 0, 0, 0, 0,],
-            [0, 1, 0, 1, 0, 0, 1, 0,],
-            [1, 0, 0, 1, 0, 0, 0, 1,],
-            [0, 0, 0, 1, 1, 1, 0, 1,],
-            [0, 1, 1, 1, 1, 0, 0, 1,],
-        ]
+        self.WORLD = np.ones((64, 64), dtype=np.uint8)
+        # this should acctualy be (64, 64, world_leng, world_height) reminder huh why what is worldLength?
+
+        self.WORLD[31][31] = 1
+
+    def alive(x: int, y: int) -> np.uint8:
+        pass
+
+    def generate_world(steps: int = 10):
+        pass
 
     def draw(self, window: pg.Surface, offset: tuple[float, float]):
         for y, row in enumerate(self.WORLD):
@@ -30,4 +29,3 @@ class WorldMap:
 
     def is_inside(self, x: int, y: int) -> bool:
         return x >= 0 and x < self.WORLD.shape[0] and y >= 0 and y < self.WORLD.shape[1]
-    
