@@ -3,10 +3,14 @@
 import pygame as pg
 import math
 import numpy as np
-import objects
+from game_state import state
+from inventory_handler import Inventory
+from objects import Object
 
 class Player:
     def __init__(self, x: float = 0.0, y: float = 0.0):
+        self.inventory = Inventory(2)
+        
         self.x: float = x
         self.y: float = y
         self.dir = 0.0
@@ -24,26 +28,30 @@ class Player:
         self.player_sprite = pg.Surface((self.radius*2, self.radius*2), flags=pg.SRCALPHA)
         pg.draw.circle(self.player_sprite, "yellow", (self.radius, self.radius), self.radius)
 
-    def update(self, down_keys, mouse_movement: tuple[int, int], GRID: np.ndarray, object_list: list[objects.Object], dt: float):
+    def update(self,mouse_movement: tuple[int, int], dt: float):
+        GRID = state.world_map.WORLD
         """down_keys are ScancodeWrapper but..."""
         ax = 0.0
         ay = 0.0
-        if down_keys[pg.K_e]:
-            self.interact(object_list)
+        if state.pressed_keys[pg.K_e]:
+            self.interact(state.object_list)
+
+        if state.pressed_keys[pg.K_x]:
+            self.inventory.cycle()
             
-        if down_keys[pg.K_w]:
+        if state.down_keys[pg.K_w]:
             ax += math.cos(self.dir)
             ay += math.sin(self.dir)
-        if down_keys[pg.K_s]:
+        if state.down_keys[pg.K_s]:
             ax += -math.cos(self.dir)
             ay += -math.sin(self.dir)
 
-        if down_keys[pg.K_d]:
+        if state.down_keys[pg.K_d]:
             self.dir += math.pi / 2
             ax += math.cos(self.dir)
             ay += math.sin(self.dir)
             self.dir -= math.pi / 2
-        if down_keys[pg.K_a]:
+        if state.down_keys[pg.K_a]:
             self.dir -= math.pi / 2
             ax += math.cos(self.dir)
             ay += math.sin(self.dir)
@@ -54,7 +62,7 @@ class Player:
         self.view_height += self.turn_speed * mouse_movement[1] * -1 * self.y_turn_speed
         self.view_height = max(-512, min(1536, self.view_height))
 
-        real_speed = self.run_factor * self.speed if down_keys[pg.K_LSHIFT] else self.speed
+        real_speed = self.run_factor * self.speed if state.down_keys[pg.K_LSHIFT] else self.speed
 
         mx = ax * real_speed * dt
         my = ay * real_speed * dt
@@ -79,11 +87,11 @@ class Player:
 
         return GRID[y][x] == 1
 
-    def interact(self, object_list: list[objects.Object]):
+    def interact(self):
         closest_dist = math.inf
         closest_obj = None
 
-        for obj in object_list:
+        for obj in state.object_list:
             dx, dy = obj.x - self.x, obj.y - self.y
             dist_sq = dx*dx + dy*dy
 
@@ -99,7 +107,7 @@ class Player:
         print(f"Interacting with '{obj.name}'.")
         obj.interact()
     
-    def draw(self, window: pg.Surface, tile_size: int, CENTER: tuple[float, float] | None = None):
-        x, y = (CENTER[0] / tile_size, CENTER[1] / tile_size) if CENTER is not None else (self.x, self.y)
-        window.blit(self.player_sprite, (x * tile_size - self.radius, y * tile_size - self.radius))
-        pg.draw.circle(window, "red", (x * tile_size + math.cos(self.dir) * self.dir_indicator_dist, y * tile_size + math.sin(self.dir) * self.dir_indicator_dist), 4.0)
+    def draw(self, window: pg.Surface):
+        x, y = (state.CENTER[0] / state.TILE_SIZE, state.CENTER[1] / state.TILE_SIZE) if state.CENTER is not None else (self.x, self.y)
+        window.blit(self.player_sprite, (x * state.TILE_SIZE - self.radius, y * state.TILE_SIZE - self.radius))
+        pg.draw.circle(window, "red", (x * state.TILE_SIZE + math.cos(self.dir) * self.dir_indicator_dist, y * state.TILE_SIZE + math.sin(self.dir) * self.dir_indicator_dist), 4.0)
