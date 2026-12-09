@@ -22,11 +22,19 @@ class Player:
         self.speed = 2.0
         self.run_factor = 2.0
         self.interaction_dist = 1.0
+        self.drop_dist = 0.5
 
         self.dir_indicator_dist = 48.0
         self.radius = 32.0
         self.player_sprite = pg.Surface((self.radius*2, self.radius*2), flags=pg.SRCALPHA)
         pg.draw.circle(self.player_sprite, "yellow", (self.radius, self.radius), self.radius)
+
+        self.health: float = 100.0
+        self.max_health: float = self.health
+
+        self.level: int = 0
+        self.xp: float = 0.0
+        self.xp_need_to_level_up = (self.level ** 2 + 5) * 2.5
 
     def update(self,mouse_movement: tuple[int, int], dt: float):
         GRID = state.world_map.WORLD
@@ -35,9 +43,18 @@ class Player:
         ay = 0.0
         if state.pressed_keys[pg.K_e]:
             self.interact()
-
         if state.pressed_keys[pg.K_x]:
             self.inventory.cycle()
+        if state.pressed_keys[pg.K_q]:
+            self.inventory.drop_item()
+        if state.mouse_pressed[0]:
+            item = self.inventory.current_item()
+            if item is not None:
+                item.mouse_pressed_interaction()
+        if state.mouse_down[0]:
+            item = self.inventory.current_item()
+            if item is not None:
+                item.mouse_down_interaction()
             
         if state.down_keys[pg.K_w]:
             ax += math.cos(self.dir)
@@ -56,7 +73,6 @@ class Player:
             ax += math.cos(self.dir)
             ay += math.sin(self.dir)
             self.dir += math.pi / 2
-
         
         self.dir += self.turn_speed * mouse_movement[0]
         self.view_height += self.turn_speed * mouse_movement[1] * -1 * self.y_turn_speed
@@ -92,6 +108,9 @@ class Player:
         closest_obj = None
 
         for obj in state.object_list:
+            if obj.picked_up:
+                continue
+            
             dx, dy = obj.x - self.x, obj.y - self.y
             dist_sq = dx*dx + dy*dy
 
@@ -104,10 +123,50 @@ class Player:
         if closest_dist > self.interaction_dist:
             return
 
-        print(f"Interacting with '{obj.name}'.")
-        obj.interact()
+        print(f"Interacting with '{closest_obj.name}'.")
+        closest_obj.interact()
     
     def draw(self, window: pg.Surface):
         x, y = (state.CENTER[0] / state.TILE_SIZE, state.CENTER[1] / state.TILE_SIZE) if state.CENTER is not None else (self.x, self.y)
         window.blit(self.player_sprite, (x * state.TILE_SIZE - self.radius, y * state.TILE_SIZE - self.radius))
         pg.draw.circle(window, "red", (x * state.TILE_SIZE + math.cos(self.dir) * self.dir_indicator_dist, y * state.TILE_SIZE + math.sin(self.dir) * self.dir_indicator_dist), 4.0)
+
+    def increase_xp(self, amount_of_xp_gained: float):
+        self.xp += amount_of_xp_gained
+
+        if self.xp_need_to_level_up >= self.xp:
+            self.xp -= self.xp_need_to_level_up
+            self.level += 1
+            self.xp_need_to_level_up = (self.level ** 2 + 5) * 2.5
+
+    def apply_damage(self, damage_amount: float):
+        self.health -= damage_amount
+        self.health = max(self.health, 0.0)
+
+        if self.health <= 0:
+            print("DEAD")
+
+    def draw_bar(self, 
+                 pos: tuple[int, int], length: float, height: float, 
+                 color: pg.Color, 
+                 current: float, maximum: float, 
+                 window: pg.Surface):
+
+        # pg.draw.rect(window, )
+        pass
+        
+    def draw_ui(self):
+        bar_height = 50
+        bar_seperation = 20
+
+        #draw the health bar
+        bar_length = math.sqrt(self.health + 100) * 10
+        x_pos = state.SCREEN_SIZE[0] - bar_length
+        y_pos = bar_seperation
+        self.draw_bar((x_pos, y_pos), bar_length, bar_height, "red", self.health, self.max_health, state.window)
+
+        #draw the xp bar
+        bar_length = math.sqrt(self.xp + 10) * 10
+        x_pos = state.SCREEN_SIZE[0] - bar_length
+        y_pos = bar_seperation + bar_height + bar_seperation
+        self.draw_bar((x_pos, y_pos), bar_length, bar_height, "green", self.xp, self.xp_need_to_level_up, state.window)

@@ -9,23 +9,19 @@ import random
 
 class WorldMap:
     def __init__(self):
-        self.SEED = 1
+        self.SEED = 2
         random.seed(self.SEED)
 
         self.square = pg.Surface((state.TILE_SIZE, state.TILE_SIZE))
         self.square.fill("white")
         
-        self.WORLD = np.ones((64, 64), dtype=np.uint8)
+        self.WORLD = np.ones((16, 16), dtype=np.uint8)
         # this should acctualy be (64, 64, world_length, world_height) reminder huh why what is worldLength?
 
         # self.WORLD[31][31] = 1
         self.WORLD = self.generate_chunk(self.WORLD)
 
-    def alive(x: int, y: int) -> np.uint8:
-        pass
-
     def generate_chunk(self, chunk: np.ndarray):
-        
         height, width = chunk.shape
         chunk.fill(1)  # Fill chunk with wall
 
@@ -34,7 +30,8 @@ class WorldMap:
         stack = [start]
 
         # Step by 2 cells so walls remain between coridors type shift
-        directions = [(2, 0), (-2, 0), (0, 2), (0, -2)]
+        jump_len = 1
+        directions = [(jump_len, 0), (-jump_len, 0), (0, jump_len), (0, -jump_len)]
 
         while stack:
             y, x = stack[-1]

@@ -14,6 +14,8 @@ class GameState:
 
         self.pressed_keys = []
         self.down_keys = []
+        self.mouse_pressed = []
+        self.mouse_down = []
 
 state = GameState()
 """hit the road, dude"""

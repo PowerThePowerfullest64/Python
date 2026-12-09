@@ -35,6 +35,8 @@ while running:
     frame_count += 1
     state.pressed_keys = pg.key.get_just_pressed()
     state.down_keys = pg.key.get_pressed()
+    state.mouse_pressed = pg.mouse.get_just_pressed()
+    state.mouse_down = pg.mouse.get_pressed()
 
     if state.pressed_keys[pg.K_ESCAPE]:
         running = False
@@ -48,6 +50,7 @@ while running:
     dt = time.time() - last_time
     last_time = time.time()
     state.player.update((mouse_move_x, mouse_move_y), dt)
+    [obj.update(dt) for obj in state.object_list]
 
     state.window.fill("black")
     offset = (state.player.x * state.TILE_SIZE - state.CENTER[0],
@@ -56,7 +59,7 @@ while running:
     if state.MAP_OPEN:
         state.world_map.draw(state.window, offset)
         state.player.draw(state.window)
-        [object.draw_on_map(state.window, offset) for object in state.object_list]
+        [obj.draw_on_map(state.window, offset) for obj in state.object_list]
     else:
         state.projector.draw_frame()
 
@@ -70,6 +73,8 @@ while running:
         state.window.blit(minimap, (10, 10))
 
         state.player.inventory.draw_hud()
+
+    state.player.draw_ui()
         
 
     pg.display.flip()

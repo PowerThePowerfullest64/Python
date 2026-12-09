@@ -11,16 +11,17 @@ class Projector:
     def __init__(self, fov: int = 90):
         self.fov = math.radians(fov)
 
-        self.ray_count = 200
+        self.ray_count = 120
         self.slice_width = state.SCREEN_SIZE[0] / self.ray_count
         self.angle_step = self.fov / self.ray_count
-        self.step_length = 0.02
-        self.max_steps = 250
+        self.step_length = 0.08
+        self.max_steps = 150
         self.base_wall_height = 1000
+        self.max_size = 5.0
 
         self.floor_color = (0, 0, 155)
         self.wall_color= (20, 0, 255)
-        self.darkness_factor: float = 0.1
+        self.darkness_factor: float = 0.3
         self.fisheye = False
     
     def draw_frame(self):
@@ -74,19 +75,27 @@ class Projector:
             self.draw_wall_slice(distance, i, wall_height, self.slice_width)
 
     def draw_objects(self):
-        for object in state.object_list:
-            dx = object.x - state.player.x
-            dy = object.y - state.player.y
+        for obj in state.object_list:
+            if obj.picked_up:
+                continue
+
+            dx = obj.x - state.player.x
+            dy = obj.y - state.player.y
             angle = math.atan2(dy, dx)
 
+            rel_angle = (angle - state.player.dir + math.pi) % (2 * math.pi) - math.pi
+            if abs(rel_angle) > self.fov / 2:
+                continue
+
             distance, wall_height = self.cast_ray(state.player.x, state.player.y, angle)
+
             dist_to_obj = math.hypot(dx, dy)
+            if dist_to_obj == 0.0:
+                continue
+            
             wall_in_way = dist_to_obj > distance
 
             if wall_in_way:
-                continue
-            rel_angle = (angle - state.player.dir + math.pi) % (2 * math.pi) - math.pi
-            if abs(rel_angle) > self.fov / 2:
                 continue
 
             proj_wall_height = self.base_wall_height / dist_to_obj
@@ -94,8 +103,9 @@ class Projector:
 
             y_position = floor_y + 10
             x_position = rel_angle / (self.fov / 2) * (state.SCREEN_SIZE[0] / 2) + state.SCREEN_SIZE[1] / 2
-            size = 1.0 / dist_to_obj
-            final_texture = pg.Surface(size=(size*object.texture.width, size*object.texture.height))
-            final_texture = pg.transform.scale(object.texture, (size*object.texture.width, size*object.texture.height))
-            
+            size = min(1.0 / dist_to_obj, self.max_size)
+            # final_texture = pg.Surface(size=(size*object.texture.width, size*object.texture.height))
+            final_texture = pg.transform.scale(obj.texture, (size*obj.texture.width, size*obj.texture.height))
+
+            #print(f"Drawing {obj.name}: dist={dist_to_obj:.2f}, pos=({x_position:.0f}, {y_position:.0f})")
             state.window.blit(final_texture, (x_position - final_texture.width/2, y_position - final_texture.height/2))
