@@ -20,8 +20,17 @@ last_time = time.time()
 frame_count = 0
 frame_timer = time.time()
 
-running = True
+# SPAWN GRENADES RAHH -----
+from random import uniform
+from entities import *
+for _ in range(64):
+    x = uniform(1.5, 14.5)
+    y = uniform(1.5, 14.5)
 
+    state.entity_pool.append(Grenade(x, y, 0, M86))
+# DELETE ONCE DONE -----
+
+running = True
 pg.mouse.get_rel()
 while running:
     pg.event.pump()

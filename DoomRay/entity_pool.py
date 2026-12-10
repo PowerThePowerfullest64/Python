@@ -19,3 +19,8 @@ class EntityPool:
 
     def append(self, entity: Entity):
         self.entities.append(entity)
+
+    def remove(self, entity: Entity):
+        if isinstance(entity, Item) and entity.picked_up:
+            state.player.inventory.delete_item(entity)
+        self.entities.remove(entity)

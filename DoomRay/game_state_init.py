@@ -23,7 +23,8 @@ def state_init():
     state.entity_pool = EntityPool([
         Chest(4.5, 4.5, CHESTS["military"]),
         Pork(12, 12),
-        Firearm(8, 8, 0, WEAPONS["m16"])
+        Firearm(8, 8, 0, WEAPONS["m16"]),
+        Grenade(6, 6, 0, M86),
     ])
 
     state.pressed_keys = []

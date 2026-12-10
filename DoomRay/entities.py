@@ -1,5 +1,6 @@
 import pygame as pg
 import math
+import random
 
 from game_state import state
 from abstract_entities import *
@@ -55,6 +56,8 @@ class Firearm(Item):
         state.entity_pool.append(bullet)
 
     def update(self, dt: float):
+        super().update(dt)
+
         if self.cooldown > 0.0:
             self.cooldown -= dt
             self.cooldown = max(self.cooldown, 0.0)
@@ -68,6 +71,35 @@ class Firearm(Item):
         if self.firearm_def.firemode != Firemode.AUTO:
             return
         self.fire()
+
+class Grenade(Item):
+    def __init__(self, x, y, height, grenade_def: GrenadeDef):
+        super().__init__(x, y, height, grenade_def.name, grenade_def.size, grenade_def.held_size, grenade_def.dropped_tex_path, grenade_def.held_tex_path)
+        self.grenade_def = grenade_def
+
+        self.fuse_left: float = grenade_def.fuse_time
+        self.active = False
+
+    def update(self, dt: float):
+        super().update(dt)
+
+        if self.active:
+            self.fuse_left -= dt
+        if self.fuse_left <= 0.0:
+            self.detonate()
+    
+    def detonate(self):
+        for _ in range(self.grenade_def.fragment_count):
+            dir = random.uniform(0, math.pi*2)
+            bullet = Bullet(self.x, self.y, self.grenade_def.shoot_height, dir, self.grenade_def.bullet_def)
+            state.entity_pool.append(bullet)
+        state.entity_pool.remove(self)
+
+    def on_primary_pressed(self):
+        self.active = True
+        self.dropped_tex_path = self.grenade_def.unpinned_tex_path
+        self.held_tex_path = self.grenade_def.unpinned_tex_path
+        self.tex_path = self.grenade_def.unpinned_tex_path
 
 class Pork(Entity):
     def __init__(self, x, y):

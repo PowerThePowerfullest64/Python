@@ -43,5 +43,24 @@ class Inventory:
 
         x = state.player.x + math.cos(state.player.dir) * state.player.drop_dist
         y = state.player.y + math.sin(state.player.dir) * state.player.drop_dist
+
+        if state.world_map.WORLD[int(y)][int(x)] != 0:
+            x, y = state.player.x, state.player.y
+
         item.on_dropped(x, y)
         self.slots[self.inv_index] = None
+
+    def delete_item(self, item: Item):
+        found_item = False
+        index = -1
+        for i, it in enumerate(self.slots):
+            if item is it:
+                found_item = True
+                index = i
+                break
+        if not found_item:
+            return
+        
+        self.slots[index] = None
+
+        

@@ -43,6 +43,11 @@ class Item(Entity):
     def interact(self) -> None:
         self.on_picked_up()
 
+    def update(self, dt):
+        if self.picked_up:
+            self.x = state.player.x
+            self.y = state.player.y
+
     def on_picked_up(self) -> None:
         self.picked_up = True
         self.visible = False
