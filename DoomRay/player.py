@@ -179,5 +179,3 @@ class Player:
         x_pos = state.SCREEN_SIZE[0] - bar_length
         y_pos = bar_seperation + bar_height + bar_seperation
         self.draw_bar((x_pos, y_pos), bar_length, bar_height, "green", self.xp, self.xp_need_to_level_up, state.window)
-
-        
