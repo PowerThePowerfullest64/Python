@@ -12,6 +12,8 @@ pg.mouse.set_visible(False)
 pg.event.set_grab(False)
 minimap_size = 192
 
+SKY_COLOR = (150, 175, 255)
+
 dt = 0.0
 last_time = time.time()
 frame_count = 0
@@ -52,7 +54,7 @@ while running:
     state.player.update((mouse_move_x, mouse_move_y), dt)
     [obj.update(dt) for obj in state.object_list]
 
-    state.window.fill("black")
+    state.window.fill(SKY_COLOR)
     offset = (state.player.x * state.TILE_SIZE - state.CENTER[0],
               state.player.y * state.TILE_SIZE - state.CENTER[1])
 

@@ -110,7 +110,7 @@ class Firearm(Object):
         print("Shot with a gun!")
         self.ammo_count -= 1
         self.cooldown = self.firearm_def.fire_cooldown()
-        state.object_list.append(Bullet(state.player.x, state.player.y, 0.5, self.name, self.firearm_def.bullet_def, state.player.dir))
+        state.object_list.append(Bullet(state.player.x, state.player.y, 0.4, self.name, self.firearm_def.bullet_def, state.player.dir))
 
         
     def interact(self):
@@ -136,12 +136,19 @@ class Pork(Object):
     def __init__(self, x, y, height, name):
         super().__init__(x, y, height, name)
         self.speed = 2.5
-        self.texture = pg.transform.scale(pg.image.load("sprites/pork.png"), (1024, 1024))
+        self.texture = pg.transform.scale(pg.image.load("sprites/pork.png"), (512, 512))
 
     def update(self, dt: float):
         dx = state.player.x - self.x
         dy = state.player.y - self.y
         dist: float = math.sqrt(dx*dx + dy*dy)
+
+        if dist < 1:
+            return
+
         dir = (dx/dist, dy/dist)
         self.x += dir[0] * self.speed * dt
         self.y += dir[1] * self.speed * dt
+
+    def interact(self):
+        print("You pet the scary black pork <3") #son

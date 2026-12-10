@@ -20,7 +20,7 @@ def state_init():
     state.object_list = [
         objects.Chest(4.5, 4.5, 0, "chest"),
         objects.Firearm(8, 8, 0, "M16", objects.FirearmDef(30, 800, objects.BulletDef(pg.transform.scale(pg.image.load("sprites/bullet.png"), (128, 128)), 45.0), pg.transform.scale(pg.image.load("sprites/m16.png"), (512, 512)))),
-        objects.Pork(12, 12, 0.5, "Pork")
+        objects.Pork(12, 12, 0, "Pork")
     ]
 
     state.pressed_keys = []
