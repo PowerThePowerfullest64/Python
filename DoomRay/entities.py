@@ -34,14 +34,15 @@ class Bullet(Entity):
         self.bullet_def = bullet_def
         self.dir: tuple[float, float] = (math.cos(angle), math.sin(angle))
         self.lifetime = bullet_def.lifetime
+        self.speed_factor = random.uniform(0.75, 1.5) # slight randomness (should maybe be in def later)
 
     def update(self, dt: float):
         self.lifetime -= dt
         if self.lifetime <= 0.0:
             state.entity_pool.remove(self)
 
-        self.x += self.dir[0] * self.bullet_def.speed * dt
-        self.y += self.dir[1] * self.bullet_def.speed * dt
+        self.x += self.dir[0] * self.bullet_def.speed * self.speed_factor * dt
+        self.y += self.dir[1] * self.bullet_def.speed * self.speed_factor * dt
 
 class Firearm(Item):
     def __init__(self, x, y, height, firearm_def: FirearmDef):
@@ -94,10 +95,15 @@ class Grenade(Item):
             self.detonate()
     
     def detonate(self):
-        for _ in range(self.grenade_def.fragment_count):
-            dir = random.uniform(0, math.pi*2)
-            bullet = Bullet(self.x, self.y, self.grenade_def.shoot_height, dir, self.grenade_def.bullet_def)
-            state.entity_pool.append(bullet)
+        two_pi = math.pi * 2
+        b_def = self.grenade_def.bullet_def
+        height = self.grenade_def.shoot_height
+        gx, gy = self.x, self.y
+
+        state.entity_pool.extend(
+            Bullet(gx, gy, height, random.uniform(0, two_pi), b_def)
+            for _ in range(self.grenade_def.fragment_count)
+        )
         state.entity_pool.remove(self)
 
     def on_primary_pressed(self):

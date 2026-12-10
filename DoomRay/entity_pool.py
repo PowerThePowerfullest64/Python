@@ -24,3 +24,6 @@ class EntityPool:
         if isinstance(entity, Item) and entity.picked_up:
             state.player.inventory.delete_item(entity)
         self.entities.remove(entity)
+
+    def extend(self, new_entities: list[Entity]):
+        self.entities.extend(new_entities)

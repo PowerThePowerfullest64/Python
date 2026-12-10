@@ -36,7 +36,7 @@ class FirearmDef:
         object.__setattr__(self, "fire_cooldown", 60.0 / self.rpm)
 
 AMMO_556 = BulletDef(name="5.56mm", tex_path="sprites/bullet.png", speed=50.0, damage=20.0, lifetime=5)
-AMMO_M86_FRAG = BulletDef(name="M86 frag", tex_path="sprites/m86_frag.png", speed=20, damage=5, lifetime=2)
+AMMO_M86_FRAG = BulletDef(name="M86 frag", tex_path="sprites/m86_frag.png", speed=25, damage=5, lifetime=1)
 
 WEAPONS: dict[str, FirearmDef] = {
     "m16": FirearmDef(
@@ -93,5 +93,5 @@ class GrenadeDef:
 M86 = GrenadeDef(
     name="M86", size=(128, 128), shoot_height=0.3,
     dropped_tex_path="sprites/grenade.png", held_tex_path="sprites/grenade.png", held_size=(256, 256),
-    unpinned_tex_path="sprites/grenade_unpinned.png", fuse_time=4, fragment_count=100, bullet_def=AMMO_M86_FRAG
+    unpinned_tex_path="sprites/grenade_unpinned.png", fuse_time=4, fragment_count=200, bullet_def=AMMO_M86_FRAG
 )
