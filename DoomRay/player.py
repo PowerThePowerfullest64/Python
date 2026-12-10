@@ -138,7 +138,7 @@ class Player:
             
             self.xp -= self.xp_need_to_level_up
             self.level += 1
-            print(f"Leveled up to level {self.level}. xp needed: {self.xp_need_to_level_up} and amount: {self.xp}")
+            # print(f"Leveled up to level {self.level}. xp needed: {self.xp_need_to_level_up} and amount: {self.xp}")
             self.xp_need_to_level_up = (self.level ** 2 + 5) * 2.5
 
     def apply_damage(self, damage_amount: float):
