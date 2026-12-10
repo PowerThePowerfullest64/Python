@@ -131,3 +131,17 @@ class Firearm(Object):
         self.fire()
     def mouse_pressed_interaction(self):
         pass
+
+class Pork(Object):
+    def __init__(self, x, y, height, name):
+        super().__init__(x, y, height, name)
+        self.speed = 1
+        self.texture = pg.transform.scale(pg.image.load("sprites/pork.jpg"), (1024, 1024))
+
+    def update(self, dt: float):
+        dx = state.player.x - self.x
+        dy = state.player.y - self.y
+        dist: float = math.sqrt(dx*dx + dy*dy)
+        dir = (dx/dist, dy/dist)
+        self.x += dir[0] * self.speed * dt
+        self.y += dir[1] * self.speed * dt
