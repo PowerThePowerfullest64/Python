@@ -120,27 +120,20 @@ class Player:
         return GRID[y][x] == 1
 
     def interact(self):
-        closest_dist = math.inf
-        closest_obj = None
-
-        for entity in state.entity_list:
-            if not entity.visible:
-                continue
+        # reverse to get closest entities first
+        ent = next((e for e in reversed(state.entity_pool.entities) if e.visible), None)
+        if ent is None:
+            return
             
-            dx, dy = entity.x - self.x, entity.y - self.y
-            dist_sq = dx*dx + dy*dy
+        dx = ent.x - self.x
+        dy = ent.y - self.y
+        dist_sq = dx*dx + dy*dy
 
-            if dist_sq < closest_dist:
-                closest_dist = dist_sq
-                closest_obj = entity
-
-        if closest_obj is None:
-            return
-        if closest_dist > self.interaction_dist:
+        if dist_sq > self.interaction_dist**2:
             return
 
-        print(f"Interacting with '{closest_obj.name}'.")
-        closest_obj.interact()
+        print(f"Interacting with '{ent.name}'.")
+        ent.interact()
     
     def draw(self, window: pg.Surface):
         x, y = (state.CENTER[0] / state.TILE_SIZE, state.CENTER[1] / state.TILE_SIZE) if state.CENTER is not None else (self.x, self.y)

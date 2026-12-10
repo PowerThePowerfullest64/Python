@@ -13,6 +13,7 @@ class WorldMap:
 
         self.square = pg.Surface((state.TILE_SIZE, state.TILE_SIZE))
         self.square.fill("white")
+        self.floor_color = (100, 100, 100)
         
         self.WORLD = np.ones((16, 16), dtype=np.uint8)
         # this should acctualy be (64, 64, world_length, world_height) reminder huh why what is worldLength?
@@ -52,6 +53,7 @@ class WorldMap:
         return chunk
 
     def draw(self, window: pg.Surface, offset: tuple[float, float]):
+        window.fill(self.floor_color)
         for y, row in enumerate(self.WORLD):
             for x, cell in enumerate(row):
                 if cell == 1:

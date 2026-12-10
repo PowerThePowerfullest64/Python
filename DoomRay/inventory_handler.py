@@ -19,11 +19,12 @@ class Inventory:
         return self.slots[self.inv_index]
     
     def draw_hud(self):
-        if self.slots[self.inv_index] is None:
+        item = self.current_item()
+        if item is None:
             return
     
-        tex_path: pg.Surface = self.slots[self.inv_index].tex_path
-        texture = AssetManager.get(tex_path, (512, 512))
+        tex_path: pg.Surface = item.tex_path
+        texture = AssetManager.get(tex_path, item.held_size)
 
         bottom_right_corner: tuple[int, int] = (state.window.width - texture.width, state.window.height - texture.height)
 

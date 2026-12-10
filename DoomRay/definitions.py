@@ -18,6 +18,7 @@ class FirearmDef:
     name: str
     dropped_tex_path: str
     size: tuple[int, int]
+    held_size: tuple[int, int]
 
     rpm: int
     mag_size: int
@@ -39,12 +40,13 @@ WEAPONS: dict[str, FirearmDef] = {
     "m16": FirearmDef(
         name="M16",
         size=(512, 512),
+        held_size=(900, 700),
         mag_size=30,
         rpm=800,
         bullet_def=AMMO_556,
         shoot_height=0.4,
         dropped_tex_path="sprites/m16.png",
-        held_tex_path="sprites/m16.png",
+        held_tex_path="sprites/doomlike.png",
         firemode=Firemode.AUTO,
     ),
 }

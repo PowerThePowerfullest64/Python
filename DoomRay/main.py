@@ -53,7 +53,10 @@ while running:
     dt = time.time() - last_time
     last_time = time.time()
     state.player.update((mouse_move_x, mouse_move_y), dt)
-    [obj.update(dt) for obj in state.entity_list]
+    [obj.update(dt) for obj in state.entity_pool.entities]
+
+    # sort entities by distance to prepare for drawing
+    state.entity_pool.sort_by_distance()
 
     state.window.fill(SKY_COLOR)
     offset = (state.player.x * state.TILE_SIZE - state.CENTER[0],
@@ -62,15 +65,14 @@ while running:
     if state.MAP_OPEN:
         state.world_map.draw(state.window, offset)
         state.player.draw(state.window)
-        [obj.draw_on_map(state.window, offset) for obj in state.entity_list]
+        [obj.draw_on_map(state.window, offset) for obj in state.entity_pool.entities]
     else:
         state.projector.draw_frame()
 
         minimap = pg.Surface(state.SCREEN_SIZE)
-        minimap.fill((100, 100, 100))
         state.world_map.draw(minimap, offset)
         state.player.draw(minimap)
-        [object.draw_on_map(minimap, offset) for object in state.entity_list]
+        [object.draw_on_map(minimap, offset) for object in state.entity_pool.entities]
 
         minimap = pg.transform.scale(minimap, (minimap_size, minimap_size))
 

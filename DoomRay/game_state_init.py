@@ -3,9 +3,11 @@ import pygame as pg
 from world_map import WorldMap
 from projector import Projector
 from player import Player
-import entities
+from entities import *
+from abstract_entities import *
 from game_state import state
 from definitions import *
+from entity_pool import *
 
 def state_init():
     state.SCREEN_SIZE = (1024, 1024)
@@ -18,11 +20,11 @@ def state_init():
     state.world_map = WorldMap()
     state.player = Player(state.CENTER[0] / state.TILE_SIZE,  state.CENTER[1] /  state.TILE_SIZE)
     state.projector = Projector(fov=90)
-    state.entity_list = [
-        entities.Chest(4.5, 4.5, CHESTS["military"]),
-        entities.Pork(12, 12),
-        entities.Firearm(8, 8, 0, WEAPONS["m16"])
-    ]
+    state.entity_pool = EntityPool([
+        Chest(4.5, 4.5, CHESTS["military"]),
+        Pork(12, 12),
+        Firearm(8, 8, 0, WEAPONS["m16"])
+    ])
 
     state.pressed_keys = []
     state.down_keys = []

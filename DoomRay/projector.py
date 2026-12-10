@@ -76,7 +76,8 @@ class Projector:
 
             steps += 1
 
-            if not state.world_map.is_inside(map_x, map_y):
+            # manual bounds check for increased performance?
+            if map_x < 0 or map_y < 0 or map_x >= state.world_map.WORLD.shape[0] or map_y >= state.world_map.WORLD.shape[1]:
                 break
             if state.world_map.WORLD[map_y][map_x] != 0:
                 hit = True
@@ -113,7 +114,7 @@ class Projector:
             self.draw_wall_slice(distance, i, wall_height, self.slice_width, side)
 
     def draw_entities(self):
-        for entity in state.entity_list:
+        for entity in state.entity_pool.entities:
             if not entity.visible:
                 continue
 

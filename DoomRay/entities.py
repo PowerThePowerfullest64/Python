@@ -39,7 +39,7 @@ class Bullet(Entity):
 
 class Firearm(Item):
     def __init__(self, x, y, height, firearm_def: FirearmDef):
-        super().__init__(x, y, height, firearm_def.name, firearm_def.size, firearm_def.dropped_tex_path, firearm_def.held_tex_path)
+        super().__init__(x, y, height, firearm_def.name, firearm_def.size, firearm_def.held_size, firearm_def.dropped_tex_path, firearm_def.held_tex_path)
         self.firearm_def = firearm_def
         self.ammo_count = firearm_def.mag_size
         self.cooldown = 0.0
@@ -52,7 +52,7 @@ class Firearm(Item):
         self.ammo_count -= 1
         self.cooldown = self.firearm_def.fire_cooldown
         bullet = Bullet(state.player.x, state.player.y, self.firearm_def.shoot_height, state.player.dir, self.firearm_def.bullet_def)
-        state.entity_list.append(bullet)
+        state.entity_pool.append(bullet)
 
     def update(self, dt: float):
         if self.cooldown > 0.0:

@@ -10,7 +10,7 @@ class GameState:
         self.world_map: any
         self.player: any
         self.projector: any
-        self.entity_list: list
+        self.entity_pool: any
 
         self.pressed_keys = []
         self.down_keys = []

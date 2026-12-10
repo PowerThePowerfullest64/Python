@@ -32,8 +32,9 @@ class Entity:
 
 class Item(Entity):
     def __init__(self, x: float, y: float, height: float, name: str, size: tuple[int, int],
-                 dropped_tex_path: pg.Surface, held_tex_path: pg.Surface | None = None):
+                 held_size: tuple[int, int], dropped_tex_path: pg.Surface, held_tex_path: pg.Surface | None = None):
         super().__init__(x, y, height, name, dropped_tex_path, size)
+        self.held_size = held_size
         self.dropped_tex_path = dropped_tex_path
         self.held_tex_path = held_tex_path or dropped_tex_path
         self.tex_path = dropped_tex_path
