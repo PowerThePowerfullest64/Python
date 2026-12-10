@@ -152,8 +152,15 @@ class Player:
                  current: float, maximum: float, 
                  window: pg.Surface):
 
-        # pg.draw.rect(window, )
-        pass
+        #draw outline
+        width_of_outline = 5
+        pg.draw.rect(window, (89, 89, 89), (pos[0], pos[1], length, height))
+
+        pg.draw.rect(window, (125, 125, 125), (pos[0] + width_of_outline, pos[1] + width_of_outline, length - width_of_outline * 2, height - width_of_outline * 2))
+
+        length_of_filled_bar = (current / maximum) * (length - width_of_outline * 2)
+        pg.draw.rect(window, color, (pos[0] + width_of_outline, pos[1] + width_of_outline, length_of_filled_bar, height - width_of_outline * 2))
+                
         
     def draw_ui(self):
         bar_height = 50
