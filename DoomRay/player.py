@@ -3,9 +3,9 @@
 import pygame as pg
 import math
 import numpy as np
+
 from game_state import state
 from inventory_handler import Inventory
-from objects import Object
 
 class Player:
     def __init__(self, x: float = 0.0, y: float = 0.0):
@@ -23,6 +23,8 @@ class Player:
         self.run_factor = 2.0
         self.interaction_dist = 1.0
         self.drop_dist = 0.5
+        self.fov = 90
+        self.run_fov = 110
 
         self.dir_indicator_dist = 48.0
         self.radius = 32.0
@@ -50,11 +52,11 @@ class Player:
         if state.mouse_pressed[0]:
             item = self.inventory.current_item()
             if item is not None:
-                item.mouse_pressed_interaction()
+                item.on_primary_pressed()
         if state.mouse_down[0]:
             item = self.inventory.current_item()
             if item is not None:
-                item.mouse_down_interaction()
+                item.on_primary_down()
             
         if state.down_keys[pg.K_w]:
             ax += math.cos(self.dir)
@@ -73,12 +75,26 @@ class Player:
             ax += math.cos(self.dir)
             ay += math.sin(self.dir)
             self.dir += math.pi / 2
+
+        length = math.sqrt(ax*ax + ay*ay)
+        if length != 0:
+            ax /= length
+            ay /= length
         
         self.dir += self.turn_speed * mouse_movement[0]
         self.view_height += self.turn_speed * mouse_movement[1] * -1 * self.y_turn_speed
         self.view_height = max(-512, min(1536, self.view_height))
 
-        real_speed = self.run_factor * self.speed if state.down_keys[pg.K_LSHIFT] else self.speed
+        running = state.down_keys[pg.K_LSHIFT]
+        real_speed = self.run_factor * self.speed if running else self.speed
+
+        moved = length > 0
+        target_fov = self.run_fov if running and moved else self.fov
+        current_fov = math.degrees(state.projector.fov)
+        if current_fov != target_fov:
+            t = 1.0 - math.exp(-7.5 * dt)
+            new_fov = current_fov + (target_fov - current_fov) * t
+            state.projector.change_fov(new_fov)
 
         mx = ax * real_speed * dt
         my = ay * real_speed * dt
@@ -107,16 +123,16 @@ class Player:
         closest_dist = math.inf
         closest_obj = None
 
-        for obj in state.object_list:
-            if obj.picked_up:
+        for entity in state.entity_list:
+            if not entity.visible:
                 continue
             
-            dx, dy = obj.x - self.x, obj.y - self.y
+            dx, dy = entity.x - self.x, entity.y - self.y
             dist_sq = dx*dx + dy*dy
 
             if dist_sq < closest_dist:
                 closest_dist = dist_sq
-                closest_obj = obj
+                closest_obj = entity
 
         if closest_obj is None:
             return
@@ -183,3 +199,4 @@ class Player:
         text = state.font.render(f"{self.level}", False, "green")
         # y_pos = y_pos + bar_height + bar_seperation
         state.window.blit(text, (x_pos - (((self.level + 10) // 10) * 18 + 5), y_pos))
+    

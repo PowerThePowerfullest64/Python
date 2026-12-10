@@ -2,6 +2,7 @@
 
 import pygame as pg
 import time
+
 from game_state import state
 from game_state_init import state_init
 
@@ -52,7 +53,7 @@ while running:
     dt = time.time() - last_time
     last_time = time.time()
     state.player.update((mouse_move_x, mouse_move_y), dt)
-    [obj.update(dt) for obj in state.object_list]
+    [obj.update(dt) for obj in state.entity_list]
 
     state.window.fill(SKY_COLOR)
     offset = (state.player.x * state.TILE_SIZE - state.CENTER[0],
@@ -61,7 +62,7 @@ while running:
     if state.MAP_OPEN:
         state.world_map.draw(state.window, offset)
         state.player.draw(state.window)
-        [obj.draw_on_map(state.window, offset) for obj in state.object_list]
+        [obj.draw_on_map(state.window, offset) for obj in state.entity_list]
     else:
         state.projector.draw_frame()
 
@@ -69,7 +70,7 @@ while running:
         minimap.fill((100, 100, 100))
         state.world_map.draw(minimap, offset)
         state.player.draw(minimap)
-        [object.draw_on_map(minimap, offset) for object in state.object_list]
+        [object.draw_on_map(minimap, offset) for object in state.entity_list]
 
         minimap = pg.transform.scale(minimap, (minimap_size, minimap_size))
 
@@ -78,7 +79,7 @@ while running:
         state.player.inventory.draw_hud()
 
     state.player.draw_ui()
-        
+    
 
     pg.display.flip()
 

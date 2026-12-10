@@ -2,10 +2,9 @@
 
 import numpy as np
 import pygame as pg
-from objects import Object
-from game_state import state
-
 import random
+
+from game_state import state
 
 class WorldMap:
     def __init__(self):

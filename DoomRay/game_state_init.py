@@ -1,10 +1,11 @@
+import pygame as pg
+
 from world_map import WorldMap
 from projector import Projector
 from player import Player
-import objects
-import pygame as pg
-
+import entities
 from game_state import state
+from definitions import *
 
 def state_init():
     state.SCREEN_SIZE = (1024, 1024)
@@ -16,11 +17,11 @@ def state_init():
     state.window = pg.display.set_mode(state.SCREEN_SIZE)
     state.world_map = WorldMap()
     state.player = Player(state.CENTER[0] / state.TILE_SIZE,  state.CENTER[1] /  state.TILE_SIZE)
-    state.projector = Projector(fov=70)
-    state.object_list = [
-        objects.Chest(4.5, 4.5, 0, "chest"),
-        objects.Firearm(8, 8, 0, "M16", objects.FirearmDef(30, 800, objects.BulletDef(pg.transform.scale(pg.image.load("sprites/bullet.png"), (128, 128)), 45.0), pg.transform.scale(pg.image.load("sprites/m16.png"), (512, 512)))),
-        objects.Pork(12, 12, 0, "Pork")
+    state.projector = Projector(fov=90)
+    state.entity_list = [
+        entities.Chest(4.5, 4.5, CHESTS["military"]),
+        entities.Pork(12, 12),
+        entities.Firearm(8, 8, 0, WEAPONS["m16"])
     ]
 
     state.pressed_keys = []
