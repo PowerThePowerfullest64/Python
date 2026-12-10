@@ -23,6 +23,7 @@ class Object:
 
     def interact(self):
         state.player.inventory.pickup_item(self)
+        state.player.increase_xp(2.0)
 
     def mouse_down_interaction(self):
             pass

@@ -134,9 +134,11 @@ class Player:
     def increase_xp(self, amount_of_xp_gained: float):
         self.xp += amount_of_xp_gained
 
-        if self.xp_need_to_level_up >= self.xp:
+        while self.xp_need_to_level_up <= self.xp:
+            
             self.xp -= self.xp_need_to_level_up
             self.level += 1
+            print(f"Leveled up to level {self.level}. xp needed: {self.xp_need_to_level_up} and amount: {self.xp}")
             self.xp_need_to_level_up = (self.level ** 2 + 5) * 2.5
 
     def apply_damage(self, damage_amount: float):
@@ -167,13 +169,15 @@ class Player:
         bar_seperation = 20
 
         #draw the health bar
-        bar_length = math.sqrt(self.health + 100) * 10
+        bar_length = math.sqrt(self.max_health + 100) * 10
         x_pos = state.SCREEN_SIZE[0] - bar_length
         y_pos = bar_seperation
         self.draw_bar((x_pos, y_pos), bar_length, bar_height, "red", self.health, self.max_health, state.window)
 
         #draw the xp bar
-        bar_length = math.sqrt(self.xp + 10) * 10
+        bar_length = math.sqrt(self.xp_need_to_level_up + 100) * 10
         x_pos = state.SCREEN_SIZE[0] - bar_length
         y_pos = bar_seperation + bar_height + bar_seperation
         self.draw_bar((x_pos, y_pos), bar_length, bar_height, "green", self.xp, self.xp_need_to_level_up, state.window)
+
+        
