@@ -135,8 +135,8 @@ class Firearm(Object):
 class Pork(Object):
     def __init__(self, x, y, height, name):
         super().__init__(x, y, height, name)
-        self.speed = 1
-        self.texture = pg.transform.scale(pg.image.load("sprites/pork.jpg"), (1024, 1024))
+        self.speed = 2.5
+        self.texture = pg.transform.scale(pg.image.load("sprites/pork.png"), (1024, 1024))
 
     def update(self, dt: float):
         dx = state.player.x - self.x
