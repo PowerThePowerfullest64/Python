@@ -34,7 +34,6 @@ class Inventory:
         if self.current_item() is not None:
             return
 
-        obj.picked_up = True
         self.slots[self.inv_index] = obj
 
     def drop_item(self):
@@ -44,5 +43,5 @@ class Inventory:
 
         item.x = state.player.x + math.cos(state.player.dir) * state.player.drop_dist
         item.y = state.player.y + math.sin(state.player.dir) * state.player.drop_dist
-        item.picked_up = False
+        item.on_dropped()
         self.slots[self.inv_index] = None

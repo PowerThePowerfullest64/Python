@@ -99,7 +99,7 @@ class Projector:
                 continue
 
             proj_wall_height = self.base_wall_height / dist_to_obj
-            floor_y = state.player.view_height + (proj_wall_height / 2)
+            floor_y = state.player.view_height + (proj_wall_height / 2) -  obj.height * state.TILE_SIZE
 
             y_position = floor_y + 10
             x_position = rel_angle / (self.fov / 2) * (state.SCREEN_SIZE[0] / 2) + state.SCREEN_SIZE[1] / 2

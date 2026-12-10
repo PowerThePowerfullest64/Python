@@ -64,6 +64,7 @@ while running:
         state.projector.draw_frame()
 
         minimap = pg.Surface(state.SCREEN_SIZE)
+        minimap.fill((100, 100, 100))
         state.world_map.draw(minimap, offset)
         state.player.draw(minimap)
         [object.draw_on_map(minimap, offset) for object in state.object_list]

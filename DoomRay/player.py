@@ -14,7 +14,7 @@ class Player:
         self.x: float = x
         self.y: float = y
         self.dir = 0.0
-        """Thats short for directin"""
+        """Thats short for direction"""
 
         self.view_height = 400
         self.turn_speed = 0.003
@@ -157,9 +157,9 @@ class Player:
         #draw outline
         width_of_outline = 5
         pg.draw.rect(window, (89, 89, 89), (pos[0], pos[1], length, height))
-
+        #draw inside grey
         pg.draw.rect(window, (125, 125, 125), (pos[0] + width_of_outline, pos[1] + width_of_outline, length - width_of_outline * 2, height - width_of_outline * 2))
-
+        #draw the filled bar
         length_of_filled_bar = (current / maximum) * (length - width_of_outline * 2)
         pg.draw.rect(window, color, (pos[0] + width_of_outline, pos[1] + width_of_outline, length_of_filled_bar, height - width_of_outline * 2))
                 
@@ -177,5 +177,9 @@ class Player:
         #draw the xp bar
         bar_length = math.sqrt(self.xp_need_to_level_up + 100) * 10
         x_pos = state.SCREEN_SIZE[0] - bar_length
-        y_pos = bar_seperation + bar_height + bar_seperation
+        y_pos = y_pos + bar_height + bar_seperation
         self.draw_bar((x_pos, y_pos), bar_length, bar_height, "green", self.xp, self.xp_need_to_level_up, state.window)
+        #draw level
+        text = state.font.render(f"{self.level}", False, "green")
+        # y_pos = y_pos + bar_height + bar_seperation
+        state.window.blit(text, (x_pos - (((self.level + 10) // 10) * 18 + 5), y_pos))

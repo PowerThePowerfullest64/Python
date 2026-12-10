@@ -17,7 +17,14 @@ def state_init():
     state.world_map = WorldMap()
     state.player = Player(state.CENTER[0] / state.TILE_SIZE,  state.CENTER[1] /  state.TILE_SIZE)
     state.projector = Projector(fov=70)
-    state.object_list = [objects.Chest(4.5, 4.5, "chest"), objects.Firearm(8, 8, "M16", objects.FirearmDef(30, 800))]
+    state.object_list = [
+        objects.Chest(4.5, 4.5, 0, "chest"),
+        objects.Firearm(8, 8, 0, "M16", objects.FirearmDef(30, 800, objects.BulletDef(pg.transform.scale(pg.image.load("sprites/bullet.png"), (128, 128)), 45.0), pg.transform.scale(pg.image.load("sprites/m16.png"), (512, 512)))),
+    ]
 
     state.pressed_keys = []
     state.down_keys = []
+
+    pg.font.init()
+    
+    state.font = pg.font.SysFont('Comic Sans MS', 30)
