@@ -33,8 +33,13 @@ class Bullet(Entity):
 
         self.bullet_def = bullet_def
         self.dir: tuple[float, float] = (math.cos(angle), math.sin(angle))
+        self.lifetime = bullet_def.lifetime
 
     def update(self, dt: float):
+        self.lifetime -= dt
+        if self.lifetime <= 0.0:
+            state.entity_pool.remove(self)
+
         self.x += self.dir[0] * self.bullet_def.speed * dt
         self.y += self.dir[1] * self.bullet_def.speed * dt
 

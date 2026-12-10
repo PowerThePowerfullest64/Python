@@ -6,6 +6,7 @@ class BulletDef:
     name: str
     tex_path: str
     speed: float
+    lifetime: float
     damage: float = 10
     size: tuple[int, int] = (128, 128)
 
@@ -34,8 +35,8 @@ class FirearmDef:
             raise ValueError("RPM must be greater than 0")
         object.__setattr__(self, "fire_cooldown", 60.0 / self.rpm)
 
-AMMO_556 = BulletDef(name="5.56mm", tex_path="sprites/bullet.png", speed=50.0, damage=20.0)
-AMMO_M86_FRAG = BulletDef(name="M86 frag", tex_path="sprites/m86_frag.png", speed=25, damage=5)
+AMMO_556 = BulletDef(name="5.56mm", tex_path="sprites/bullet.png", speed=50.0, damage=20.0, lifetime=5)
+AMMO_M86_FRAG = BulletDef(name="M86 frag", tex_path="sprites/m86_frag.png", speed=20, damage=5, lifetime=2)
 
 WEAPONS: dict[str, FirearmDef] = {
     "m16": FirearmDef(
