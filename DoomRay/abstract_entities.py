@@ -41,7 +41,7 @@ class Item(Entity):
         self.picked_up = False
 
     def interact(self) -> None:
-        self.on_picked_up()
+        state.player.inventory.pickup_item(self)
 
     def update(self, dt):
         if self.picked_up:
@@ -52,7 +52,6 @@ class Item(Entity):
         self.picked_up = True
         self.visible = False
         self.tex_path = self.held_tex_path
-        state.player.inventory.pickup_item(self)
 
     def on_dropped(self, x: float, y: float) -> None:
         self.x, self.y = x, y

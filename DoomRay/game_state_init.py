@@ -10,7 +10,7 @@ from definitions import *
 from entity_pool import *
 
 def state_init():
-    state.SCREEN_SIZE = (1024, 1024)
+    state.SCREEN_SIZE = (1536, 1024)
     state.TILE_SIZE = state.SCREEN_SIZE[0] / 8
     state.MAP_OPEN = True
     state.CENTER = (state.SCREEN_SIZE[0] / 2, state.SCREEN_SIZE[1] / 2)

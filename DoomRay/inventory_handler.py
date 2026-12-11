@@ -34,6 +34,7 @@ class Inventory:
         if self.current_item() is not None:
             return
 
+        item.on_picked_up()
         self.slots[self.inv_index] = item
 
     def drop_item(self):
@@ -63,4 +64,3 @@ class Inventory:
         
         self.slots[index] = None
 
-        

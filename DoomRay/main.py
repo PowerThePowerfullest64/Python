@@ -13,7 +13,7 @@ pg.mouse.set_visible(False)
 pg.event.set_grab(False)
 minimap_size = 192
 
-SKY_COLOR = (150, 175, 255)
+SKY_COLOR = (15, 0, 20)
 
 dt = 0.0
 last_time = time.time()
@@ -78,7 +78,7 @@ while running:
     else:
         state.projector.draw_frame()
 
-        minimap = pg.Surface(state.SCREEN_SIZE)
+        minimap = pg.Surface((state.SCREEN_SIZE[0], state.SCREEN_SIZE[0]))
         state.world_map.draw(minimap, offset)
         state.player.draw(minimap)
         [object.draw_on_map(minimap, offset) for object in state.entity_pool.entities]
